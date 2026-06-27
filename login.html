@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Smart Faculty System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <div class="container flex items-center justify-center">
+        <div class="w-full max-w-md">
+            <!-- Login card with glassmorphism -->
+            <div class="rounded-2xl border border-slate-700/50 bg-slate-800/50 backdrop-blur-xl p-8 shadow-xl">
+                <h1 class="text-2xl font-bold text-slate-100 mb-2">Admin Login</h1>
+                <p class="text-slate-400 text-sm mb-6">Smart Faculty Availability System</p>
+
+                <form id="loginForm" class="space-y-5">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                        <input
+                            type="email"
+                            id="email"
+                            required
+                            placeholder="admin@example.com"
+                            class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-slate-600/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+                        >
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            required
+                            placeholder="••••••••"
+                            class="w-full px-4 py-3 rounded-lg bg-slate-900/60 border border-slate-600/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+                        >
+                    </div>
+                    <p id="loginError" class="text-red-400 text-sm hidden"></p>
+                    <button
+                        type="submit"
+                        id="loginBtn"
+                        class="w-full py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition"
+                    >
+                        Login
+                    </button>
+                </form>
+
+                <a href="index.html" class="block text-center text-slate-400 hover:text-slate-200 text-sm mt-6">← Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="firebase.js"></script>
+    <script>
+        /**
+         * Admin Login - Firebase Email/Password Authentication
+         * On success, redirects to index.html
+         */
+        const form = document.getElementById("loginForm");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const loginError = document.getElementById("loginError");
+        const loginBtn = document.getElementById("loginBtn");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            loginError.classList.add("hidden");
+            loginError.textContent = "";
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Signing in...";
+
+            try {
+                await firebase.auth().signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value);
+                window.location.href = "index.html";
+            } catch (err) {
+                loginError.textContent = err.message || "Login failed.";
+                loginError.classList.remove("hidden");
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = "Login";
+            }
+        });
+    </script>
+</body>
+</html>

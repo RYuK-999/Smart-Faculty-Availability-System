@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Faculty Availability System</title>
+    
+    <!-- Modern display font for control-room typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- TailwindCSS via CDN for rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom styles for glassmorphism and animations -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen font-sans antialiased">
+    
+    <!-- Main container: deep navy/black gradient + grid overlay (see style.css) -->
+    <div class="container">
+        
+        <!-- Dashboard Header -->
+        <header class="dashboard-header flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <div>
+                <h1 class="dashboard-title">Smart Faculty Availability System</h1>
+                <p class="dashboard-subtitle">IoT Smart Campus • Real-time Door Lock Monitoring • Control Room</p>
+            </div>
+            <div class="header-actions flex items-center gap-3">
+                <a href="login.html" id="adminLoginLink" class="header-link">Admin Login</a>
+                <button type="button" id="logoutBtn" class="header-link hidden">Logout</button>
+            </div>
+        </header>
+
+        <!-- Search Bar Section -->
+        <div class="search-section">
+            <div class="search-wrapper">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search faculty by name or room..." 
+                    class="search-input"
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+        <!-- Analytics: counts + availability percentages (updated by Firestore snapshot) -->
+        <section class="stats-section grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="stat-card">
+                <span class="stat-label">Total Faculty</span>
+                <span class="stat-value" id="totalFaculty">0</span>
+            </div>
+            <div class="stat-card stat-available">
+                <span class="stat-label">Available Faculty</span>
+                <p class="stat-line"><span class="stat-value" id="availableFaculty">0</span><span class="stat-pct" id="availablePct"></span></p>
+            </div>
+            <div class="stat-card stat-unavailable">
+                <span class="stat-label">Not Available Faculty</span>
+                <p class="stat-line"><span class="stat-value" id="notAvailableFaculty">0</span><span class="stat-pct" id="notAvailablePct"></span></p>
+            </div>
+        </section>
+
+        <!-- Mini activity log: last 5 status changes (in-memory, driven by snapshot diffs) -->
+        <section class="activity-log-panel" id="activityLogPanel" aria-label="Recent activity">
+            <h3 class="activity-log-title">Live activity</h3>
+            <ul class="activity-log-list" id="activityLogList">
+                <li class="activity-log-empty">Updates appear here when faculty status changes.</li>
+            </ul>
+        </section>
+
+        <!-- Admin Simulation Panel - Only visible when admin is logged in -->
+        <section class="simulation-section admin-panel hidden" id="adminSimulationPanel">
+            <h3 class="simulation-title">Admin Control Panel</h3>
+            <p class="simulation-desc">Set Available / Set Not Available — Simulates ESP32 door sensor updates</p>
+            <div class="simulation-buttons" id="simulationButtons">
+                <!-- Buttons will be dynamically added by script.js -->
+            </div>
+        </section>
+
+        <!-- Faculty views: card grid vs building grid -->
+        <section class="faculty-section">
+            <div class="faculty-section-head">
+                <h2 class="section-title">Faculty Status</h2>
+                <div class="view-toggle" role="group" aria-label="View mode">
+                    <button type="button" class="view-toggle-btn is-active" id="viewCardBtn" data-view="cards">Card View</button>
+                    <button type="button" class="view-toggle-btn" id="viewGridBtn" data-view="grid">Grid View</button>
+                </div>
+            </div>
+
+            <div class="faculty-views">
+                <!-- Loading: shown until first Firestore snapshot resolves -->
+                <div class="loading-placeholder" id="loadingPlaceholder">
+                    <div class="loading-spinner" aria-hidden="true"></div>
+                    <p>Loading faculty data...</p>
+                </div>
+
+                <!-- Card view container -->
+                <div class="faculty-grid hidden" id="facultyGrid">
+                    <!-- Cards injected by script.js -->
+                </div>
+
+                <!-- Building / room grid (color-coded rooms) -->
+                <div class="building-grid hidden" id="buildingGrid" aria-label="Building room grid"></div>
+
+                <!-- Empty collection (no documents in Firestore) -->
+                <div class="empty-state hidden" id="emptyCollectionMsg">
+                    <p class="empty-state-title">No faculty data available</p>
+                    <p class="empty-state-hint">Add documents to the <code>faculty</code> collection in Firestore.</p>
+                </div>
+
+                <!-- Search returned no rows -->
+                <div class="empty-state hidden" id="noSearchMsg">
+                    <p class="empty-state-title">No faculty match your search.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Firebase SDK (Auth required for admin login) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <!-- Project scripts (order matters: firebase first, then main script) -->
+    <script src="firebase.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
